@@ -2,18 +2,18 @@
 
 sequenceDiagram
   autonumber
-  participant User
+  actor User
   participant Client
   participant API as Server API
-  participant DB as Database
-  participant Channel
+  participant Database@{ "type" : "database" }
+  participant Channel@{ "type" : "queue" }
   participant Worker as Calc Worker
   participant CalcAPI as Calc API
 
   User->>Client: Enters Data
   Client->>API: POST /documents
 
-  API->>DB: Persist Document    
+  API->>Database: Persist Document    
   API->>Channel: Enqueue Calc-Request
   API-->>Client: [HTTP 202 Accepted]
 
@@ -28,7 +28,7 @@ sequenceDiagram
 
   alt HTTP 200 OK
     CalcAPI-->>Worker: Calculation Result
-    Worker->>DB: Persist Calculation Result
+    Worker->>Database: Persist Calculation Result
   end
 
   loop Polling bis Ergebnis verfügbar
