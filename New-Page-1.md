@@ -3,16 +3,18 @@
 sequenceDiagram
   autonumber
   actor User
-  box Root Scope
-    participant Client
+  participant Client
+
+  box Beige Root Scope
     participant API as Server API
-    participant Database@{ "type" : "database" }
     participant Channel@{ "type" : "queue" }
     participant Worker as Calc Worker
   end
 
-  box rgb(238, 232, 170) Calculation Scope
-     participant Calc as Calculation Orchestrator
+  participant Database@{ "type" : "database" }
+
+  box Azure Calculation Scope
+     participant Calc as Calc Orchestrator
      participant CalcAPI as Calc API
   end
 
@@ -30,19 +32,20 @@ sequenceDiagram
   end
 
   Worker->>Worker: Debounce (e.g. 500ms)
-  Worker->>CalcAPI: POST /calculate
+  Worker->>Calc: Calculate
+  Calc->>CalcAPI: POST /calculate
 
   alt HTTP 200 OK
-    CalcAPI-->>Worker: Calculation Result
-    Worker->>Database: Persist Calculation Result
+    CalcAPI-->>Calc: Calculation Result
+    Calc->>Database: Persist Calculation Result
   end
 
-  loop Polling bis Ergebnis verfügbar
+  loop Polling until Result available
     Client->>API: Status anfragen
-      alt Ergebnis noch nicht fertig
-        API-->>Client: Status = läuft
-      else Ergebnis fertig
-        API-->>Client: Ergebnis
+      alt Result not available
+        API-->>Client: Status = pending
+      else Result available
+        API-->>Client: Result
       end
   end
 
