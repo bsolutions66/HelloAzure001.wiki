@@ -3,12 +3,18 @@
 sequenceDiagram
   autonumber
   actor User
-  participant Client
-  participant API as Server API
-  participant Database@{ "type" : "database" }
-  participant Channel@{ "type" : "queue" }
-  participant Worker as Calc Worker
-  participant CalcAPI as Calc API
+  box Root Scope
+    participant Client
+    participant API as Server API
+    participant Database@{ "type" : "database" }
+    participant Channel@{ "type" : "queue" }
+    participant Worker as Calc Worker
+  end
+
+  box rgb(238, 232, 170) Calculation Scope
+     participant Calc as Calculation Orchestrator
+     participant CalcAPI as Calc API
+  end
 
   User->>Client: Enters Data
   Client->>API: POST /documents
